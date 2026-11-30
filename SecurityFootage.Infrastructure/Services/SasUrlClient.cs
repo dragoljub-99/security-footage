@@ -13,10 +13,10 @@ namespace SecurityFootage.Infrastructure.Services
 
         public async Task<string> GetSasUrlAsync(string blobName, CancellationToken ct)
         {
-            DownloadUrlResponse? downloadUrl = await _httpClient.GetFromJsonAsync<DownloadUrlResponse>(
+            DownloadUrlResponse? response = await _httpClient.GetFromJsonAsync<DownloadUrlResponse>(
                                                          Uri.EscapeDataString(blobName), ct);
             
-            return downloadUrl?.DownloadUrl ?? throw new InvalidOperationException("Url is null");
+            return response?.DownloadUrl ?? throw new InvalidOperationException("Url is null");
         }
     }
 

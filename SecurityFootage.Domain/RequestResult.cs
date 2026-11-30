@@ -4,9 +4,12 @@ namespace SecurityFootage.Domain
         {
             InvalidUser,
             InvalidAccess,
+            LocationNotFound,
             Success,
             Conflict,
             FootageNotFound,
-            SasGenerationFailed
+            SasGenerationFailed,
+            EventNotFound,
+            EventCreated
         }
 }

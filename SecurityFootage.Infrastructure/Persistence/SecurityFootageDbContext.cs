@@ -12,7 +12,7 @@ namespace SecurityFootage.Infrastructure.Persistence
 
         public DbSet<User> Users => Set<User>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-        public DbSet<EventQueue> EventQueues => Set<EventQueue>();
+        public DbSet<Event> EventQueue => Set<Event>();
         public DbSet<Location> Locations => Set<Location>();
         public DbSet<UserLocationAccess> UserAccesses => Set<UserLocationAccess>();
         public DbSet<FootageInformation> FootagesInfo => Set<FootageInformation>();
@@ -60,12 +60,6 @@ namespace SecurityFootage.Infrastructure.Persistence
                 entity.Property(x => x.Nickname)
                 .IsRequired(false);
 
-                entity.Property(x => x.RequestedCountry)
-                      .HasMaxLength(150);
-
-                 entity.Property(x => x.RequestedCity)
-                       .HasMaxLength(150);
-
                 entity.HasOne(x => x.User)
                 .WithMany(x => x.AuditLogs)
                 .HasForeignKey(u => u.UserId)
@@ -78,9 +72,9 @@ namespace SecurityFootage.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.NoAction);
             });
 
-            modelBuilder.Entity<EventQueue>(entity =>
+            modelBuilder.Entity<Event>(entity =>
             {
-                entity.ToTable("EventQueues");
+                entity.ToTable("EventQueue");
 
                 entity.HasKey(x => x.Id);
                 
@@ -93,6 +87,13 @@ namespace SecurityFootage.Infrastructure.Persistence
                 entity.Property(x => x.Status)
                       .IsRequired()
                       .HasConversion<string>();
+
+                entity.Property(x => x.SasUrl)
+                      .IsRequired(false);
+
+                entity.Property(x => x.ErrorMessage)
+                       .IsRequired()
+                       .HasConversion<string>();
 
                 entity.HasOne(x => x.User)
                       .WithMany(e => e.EventQueues)

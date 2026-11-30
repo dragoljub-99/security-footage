@@ -2,6 +2,9 @@ using SecurityFootage.Domain.Entities;
 using SecurityFootage.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using SecurityFootage.Domain;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using SecurityFootage.Domain.Interfaces;
 
 namespace SecurityFootage.Infrastructure.Services
 {
@@ -9,82 +12,114 @@ namespace SecurityFootage.Infrastructure.Services
     {
         private readonly SecurityFootageDbContext _dbContext;
         private readonly SasUrlClient _sasUrlClient;
+        private readonly IAuditLogService _logService;
 
-        public EventProcessing(SecurityFootageDbContext dbContext, SasUrlClient sasUrlClient)
+        public EventProcessing(SecurityFootageDbContext dbContext, SasUrlClient sasUrlClient, IAuditLogService logService)
+
         {
             _dbContext = dbContext;
             _sasUrlClient = sasUrlClient;
+            _logService = logService;
         }
 
-        public async Task AddAsync(EventQueue eventQueue, CancellationToken ct)
+        public async Task<long> AddAsync(Event _event, CancellationToken ct)
         {
-            _dbContext.EventQueues.Add(eventQueue);
+            _dbContext.EventQueue.Add(_event);
             await _dbContext.SaveChangesAsync(ct);
+            
+            return _event.Id;
         }
 
-        public async Task<EventQueue?> GetEventAsync(CancellationToken ct)
+
+        public async Task<Event?> GetEventAsync(CancellationToken ct)
         {
 
-            return await _dbContext.EventQueues.OrderBy(e => e.CreatedAtUtc)
+            return await _dbContext.EventQueue.OrderBy(e => e.CreatedAtUtc)
+                                               .Where(e => e.Status == ProcessingStatus.Pending)
                                                .FirstOrDefaultAsync(ct);
         }
 
-        public async Task<EventResult?> ProcessEvent(CancellationToken ct)
+        public async Task ProcessEvent(CancellationToken ct)
         {
-            RequestResult result = RequestResult.FootageNotFound;
-            bool isCleared = false;
             string? sasUrl = null;
 
             var nextEvent = await GetEventAsync(ct);
 
             if (nextEvent != null)
             {
+                nextEvent.Status = ProcessingStatus.Processing;
+                await _dbContext.SaveChangesAsync(ct);
+
                 var footageInfo = await _dbContext.FootagesInfo.FirstOrDefaultAsync(fi => fi.LocationId == nextEvent.LocationId);
 
-                if (footageInfo != null)
+                if (footageInfo is null)
                 {
-                    result = RequestResult.SasGenerationFailed;
+                    nextEvent.ErrorMessage = RequestResult.FootageNotFound;
+                    nextEvent.Status = ProcessingStatus.Failed;
 
+                    _logService.AddAudit(new AuditLog
+                    {
+                        UserId = nextEvent.UserId,
+                        LocationId = nextEvent.LocationId,
+                        Action = AuditAction.REQUEST_FOOTAGE,
+                        Result = RequestResult.FootageNotFound,
+                        Nickname = nextEvent.Nickname,
+                        CreatedAtUtc = DateTime.UtcNow
+                    });
+
+                    await _dbContext.SaveChangesAsync(ct);
+                }
+                else
+                {
                     try
                     {
                         sasUrl = await _sasUrlClient.GetSasUrlAsync(footageInfo.BlobName, ct);
 
-                        if (sasUrl != null)
+                        if (string.IsNullOrEmpty(sasUrl))
                         {
-                            if (!string.IsNullOrWhiteSpace(sasUrl))
-                            {
-                                result = RequestResult.Success;
+                            nextEvent.Status = ProcessingStatus.Failed;
+                            nextEvent.ErrorMessage = RequestResult.SasGenerationFailed;
 
-                                if (await ClearEvent(nextEvent.Id, ct))
-                                {
-                                    isCleared = true;
-                                }
-                            }
+                            _logService.AddAudit(new AuditLog
+                            {
+                                UserId = nextEvent.UserId,
+                                LocationId = nextEvent.LocationId,
+                                Action = AuditAction.REQUEST_FOOTAGE,
+                                Result = RequestResult.SasGenerationFailed,
+                                Nickname = nextEvent.Nickname,
+                                CreatedAtUtc = DateTime.UtcNow
+                            });
+
+                        }
+                        else
+                        {
+                            nextEvent.SasUrl = sasUrl;
+                            nextEvent.Status = ProcessingStatus.Completed;
+
+                            await _dbContext.SaveChangesAsync(ct);
                         }
 
-
                     }
-                    catch (Exception ex)
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested)
                     {
-                        Console.WriteLine($"Sas Api is not responding: {ex.Message}");
+                        throw;
                     }
 
+                    await _dbContext.SaveChangesAsync(ct);
                 }
+
             }
 
-
-
-            return new EventResult(result, sasUrl, isCleared);
 
         }
 
         public async Task<bool> ClearEvent(long id, CancellationToken ct)
         {
-            var currentEvent = await _dbContext.EventQueues.FindAsync(id, ct);
+            var currentEvent = await _dbContext.EventQueue.FindAsync(id, ct);
 
             if (currentEvent != null)
             {
-                _dbContext.EventQueues.Remove(currentEvent);
+                _dbContext.EventQueue.Remove(currentEvent);
                 await _dbContext.SaveChangesAsync(ct);
                 return true;
             }
@@ -97,6 +132,6 @@ namespace SecurityFootage.Infrastructure.Services
     }
 
 
-    public record EventResult(RequestResult Result, string? SasUrl, bool IsCleared);
+
 
 }

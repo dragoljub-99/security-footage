@@ -9,6 +9,8 @@ namespace SecurityFootage.Domain
         CONFLICT,
         LOCATIONNOTFOUND,
         FOOTAGENOTFOUND,
-        SASGENERATIONFAILED
+        SASGENERATIONFAILED,
+        EVENTNOTFOUND,
+        EVENTCREATED
     }
 }

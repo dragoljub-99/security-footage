@@ -107,7 +107,7 @@ namespace SecurityFootageTester
             return str.Replace("/r", "").Replace("/n", " ").Trim();
         }
         
-        public static HttpStatusCode HandleBadCodes(HttpResponseMessage response, string nickname)
+        public static HttpStatusCode HandleCodes(HttpResponseMessage response, string nickname)
         {
             switch (response.StatusCode)
             {

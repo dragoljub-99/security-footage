@@ -8,5 +8,6 @@ namespace SecurityFootage.Domain.Interfaces
         Task<CreateUserResult> CreateUserAsync(User createUser, string nickName, CancellationToken ct);
         Task<FootageAccessResponse> RequestFootageAccessAsync(Location location, string nickName, CancellationToken ct);
         Task<User?> GetUserByNicknameAsync(string nickName, CancellationToken ct);
+        Task<Event?> GetFootageAccessJobAsync(long id, CancellationToken ct);
     }
 }

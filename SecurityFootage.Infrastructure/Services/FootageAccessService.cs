@@ -22,7 +22,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
             _eventProcessingService = eventProcessing;
         }
 
-        public async Task<CreateUserResult> CreateUserAsync(User createUser, string nickName, CancellationToken ct)
+        public async Task<CreateUserResult> CreateUserAsync(User requestedUser, string nickName, CancellationToken ct)
         {
             DateTime now = DateTime.UtcNow;
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Nickname == nickName, ct);
@@ -32,7 +32,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
                 var log = new AuditLog
                 {
                     Action = AuditAction.CREATEUSER,
-                    Result = AuditOutcome.USERNOTFOUND,
+                    Result = RequestResult.InvalidUser,
                     Nickname = nickName,
                     CreatedAtUtc = now
                 };
@@ -41,14 +41,14 @@ namespace SecurityFootageExercise.Infrastructure.Services
                 return new CreateUserResult(RequestResult.InvalidUser, null);
             }
 
-            var isUserExist = await _dbContext.Users.AnyAsync(u => u.Nickname == createUser.Nickname, ct);
+            var isUserExist = await _dbContext.Users.AnyAsync(u => u.Nickname == requestedUser.Nickname, ct);
 
             if (isUserExist)
             {
                 var log = new AuditLog
                 {
                     Action = AuditAction.CREATEUSER,
-                    Result = AuditOutcome.CONFLICT,
+                    Result = RequestResult.Conflict,
                     Nickname = nickName,
                     CreatedAtUtc = now
                 };
@@ -58,7 +58,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
             }
             var newUser = new User
             {
-                Nickname = createUser.Nickname,
+                Nickname = requestedUser.Nickname,
                 CreatedAtUtc = now
             };
 
@@ -68,7 +68,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
             {
                 UserId = user.Id,
                 Action = AuditAction.CREATEUSER,
-                Result = AuditOutcome.SUCCEEDED,
+                Result = RequestResult.Success,
                 Nickname = nickName,
                 CreatedAtUtc = now
             });
@@ -78,30 +78,27 @@ namespace SecurityFootageExercise.Infrastructure.Services
             return new CreateUserResult(RequestResult.Success, newUser);
         }
 
-        public async Task<FootageAccessResponse> RequestFootageAccessAsync(Location location, string nickName, CancellationToken ct)
+        public async Task<FootageAccessResponse> RequestFootageAccessAsync(Location requestedLocation, string nickName, CancellationToken ct)
         {
-            DateTime now = DateTime.UtcNow;
 
             Location? savedLocation = null;
-            string? sasUrl = null;
+            long? jobId = null;
 
             RequestResult result = RequestResult.InvalidUser;
-            AuditOutcome outcome = AuditOutcome.USERNOTFOUND;
 
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Nickname == nickName, ct);
 
             if (user != null)
             {
                 result = RequestResult.InvalidAccess;
-                outcome = AuditOutcome.ACCESSDENIED;
 
                 savedLocation = await _dbContext.Locations.FirstOrDefaultAsync(l =>
-                                                            l.Country == location.Country &&
-                                                            l.City == location.City, ct);
+                                                            l.Country == requestedLocation.Country &&
+                                                            l.City == requestedLocation.City, ct);
 
                 if (savedLocation == null)
                 {
-                    outcome = AuditOutcome.LOCATIONNOTFOUND;
+                    result = RequestResult.LocationNotFound;
                 }
                 else
                 {
@@ -112,38 +109,16 @@ namespace SecurityFootageExercise.Infrastructure.Services
                     if (hasAccess)
                     {
 
-                        await _eventProcessingService.AddAsync(new EventQueue
+                        jobId = await _eventProcessingService.AddAsync(new Event
                         {
                             UserId = user.Id,
                             Nickname = nickName,
                             LocationId = savedLocation.Id,
-                            CreatedAtUtc = now,
-                            Status = QueueProcessingStatus.Pending
+                            CreatedAtUtc = DateTime.UtcNow,
+                            Status = ProcessingStatus.Pending
                         }, ct);
-
-                        var eventResult = await _eventProcessingService.ProcessEvent(ct);
-
-                        if (eventResult != null)
-                        {
-                            if (eventResult.Result == RequestResult.FootageNotFound)
-                            {
-                                outcome = AuditOutcome.FOOTAGENOTFOUND;
-                                result = RequestResult.FootageNotFound;
-                            }
-                            else if (eventResult.Result == RequestResult.SasGenerationFailed)
-                            {
-                                outcome = AuditOutcome.SASGENERATIONFAILED;
-                                result = RequestResult.SasGenerationFailed;
-                            }
-                            else if (eventResult.Result == RequestResult.Success && eventResult.IsCleared)
-                            {
-                                result = RequestResult.Success;
-                                outcome = AuditOutcome.SUCCEEDED;
-
-                                sasUrl = eventResult.SasUrl;
-                            }
-                        }
-
+                        
+                        result = RequestResult.EventCreated;
 
                     }
                 }
@@ -153,18 +128,28 @@ namespace SecurityFootageExercise.Infrastructure.Services
             {
                 UserId = user?.Id,
                 LocationId = savedLocation?.Id,
-                RequestedCountry = location.Country,
-                RequestedCity = location.City,
                 Action = AuditAction.REQUEST_FOOTAGE,
-                Result = outcome,
+                Result = result,
                 Nickname = user?.Nickname,
-                CreatedAtUtc = now
+                CreatedAtUtc = DateTime.UtcNow
             });
 
             await _dbContext.SaveChangesAsync(ct);
 
-            return new FootageAccessResponse(result, sasUrl);
+           return new FootageAccessResponse(result, jobId);
         }
+
+        public async Task<Event?> GetFootageAccessJobAsync(long Id, CancellationToken ct)
+        {
+            var requestStatus = await _dbContext.EventQueue.FirstOrDefaultAsync(e => e.Id == Id, ct);
+
+            if (requestStatus != null)
+            {
+                return requestStatus;
+            }
+
+            return null;
+        } 
 
         public async Task<User?> GetUserByNicknameAsync(string nickName, CancellationToken ct)
         {
