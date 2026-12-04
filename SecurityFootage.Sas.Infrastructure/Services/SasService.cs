@@ -2,11 +2,10 @@ using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
-using SecurityFootage.Sas.Infrastructure.Interfaces;
 
 namespace SecurityFootage.Sas.Infrastructure.Services
 {
-    public class SasService : ISasService
+    public class SasService
     {
         public async Task<string> GenerateDownloadUrlAsync(string blobName, CancellationToken ct = default)
         {

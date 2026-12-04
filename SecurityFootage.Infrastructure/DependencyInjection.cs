@@ -16,6 +16,17 @@ namespace SecurityFootage.Infrastructure.Services
                                                            IConfiguration conf)
         {
             
+            services.AddPersistence(conf);
+
+            services.AddScoped<IAuditLogService, AuditLogService>();
+            services.AddScoped<IFootageAccessService,FootageAccessService>();
+            services.AddScoped<EventProcessing>();
+
+            return services;
+        }
+
+        public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration conf)
+        {
             var connString = conf["AZURE_CONNSTRING"];
 
             if (string.IsNullOrEmpty(connString))
@@ -23,13 +34,8 @@ namespace SecurityFootage.Infrastructure.Services
                 throw new ConnectionStringNullException("Azure conn string missing");
             }
 
-             services.AddDbContext<SecurityFootageDbContext>(options => 
-                                            options.UseSqlServer(connString));
-
-            services.AddScoped<IAuditLogService, AuditLogService>();
+            services.AddDbContext<SecurityFootageDbContext>(options => options.UseSqlServer(connString));
             services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
-            services.AddScoped<IFootageAccessService,FootageAccessService>();
-            services.AddScoped<EventProcessing>();
 
             return services;
         }
