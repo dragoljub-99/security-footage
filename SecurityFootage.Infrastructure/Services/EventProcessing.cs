@@ -5,6 +5,7 @@ using SecurityFootage.Domain;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using SecurityFootage.Domain.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace SecurityFootage.Infrastructure.Services
 {
@@ -13,20 +14,23 @@ namespace SecurityFootage.Infrastructure.Services
         private readonly SecurityFootageDbContext _dbContext;
         private readonly SasUrlClient _sasUrlClient;
         private readonly IAuditLogService _logService;
+        private readonly ILogger<EventProcessing> _logger;
 
-        public EventProcessing(SecurityFootageDbContext dbContext, SasUrlClient sasUrlClient, IAuditLogService logService)
+
+        public EventProcessing(SecurityFootageDbContext dbContext, SasUrlClient sasUrlClient,
+                               IAuditLogService logService, ILogger<EventProcessing> logger)
 
         {
             _dbContext = dbContext;
             _sasUrlClient = sasUrlClient;
             _logService = logService;
+            _logger = logger;
         }
 
-        public async Task<long> AddAsync(Event _event, CancellationToken ct)
+        public long AddAsync(Event _event, CancellationToken ct)
         {
             _dbContext.EventQueue.Add(_event);
-            await _dbContext.SaveChangesAsync(ct);
-            
+
             return _event.Id;
         }
 
@@ -39,79 +43,87 @@ namespace SecurityFootage.Infrastructure.Services
                                                .FirstOrDefaultAsync(ct);
         }
 
-        public async Task ProcessEvent(CancellationToken ct)
+        public async Task<bool> ProcessEvent(CancellationToken ct)
         {
             string? sasUrl = null;
 
-            var nextEvent = await GetEventAsync(ct);
+            var _event = await GetEventAsync(ct);
 
-            if (nextEvent != null)
+            if (_event is null)
             {
-                nextEvent.Status = ProcessingStatus.Processing;
-                await _dbContext.SaveChangesAsync(ct);
+                return false;
+            }
 
-                var footageInfo = await _dbContext.FootagesInfo.FirstOrDefaultAsync(fi => fi.LocationId == nextEvent.LocationId);
+            _event.Status = ProcessingStatus.Processing;
+            await _dbContext.SaveChangesAsync(ct);
 
-                if (footageInfo is null)
+            var footageInfo = await _dbContext.FootagesInfo.FirstOrDefaultAsync(fi => fi.LocationId == _event.LocationId, ct);
+
+            if (footageInfo is null)
+            {
+                _event.Status = ProcessingStatus.FootageNotFound;
+
+                _logService.AddAudit(new AuditLog
                 {
-                    nextEvent.ErrorMessage = RequestResult.FootageNotFound;
-                    nextEvent.Status = ProcessingStatus.Failed;
+                    UserId = _event.UserId,
+                    LocationId = _event.LocationId,
+                    Action = AuditAction.REQUEST_FOOTAGE,
+                    Result = RequestResult.FootageNotFound,
+                    Nickname = _event.Nickname,
+                    CreatedAtUtc = DateTime.UtcNow
+                });
+
+                await _dbContext.SaveChangesAsync(ct);
+            }
+            else
+            {
+                try
+                {
+                    sasUrl = await _sasUrlClient.GetSasUrlAsync(footageInfo.BlobName, ct);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (OperationCanceledException ex)
+                {
+                    _logger.LogError(ex, "SAS request cancelled or timed out for event {EventId}.",
+                                                                                        _event.Id);
+                }
+                catch (HttpRequestException ex)
+                {
+                    _logger.LogError(ex,"SAS API request failed for event {EventId}.",
+                                                                          _event.Id);
+                }
+                if (string.IsNullOrEmpty(sasUrl))
+                {
+                    _event.Status = ProcessingStatus.SasGenerationFailed;
 
                     _logService.AddAudit(new AuditLog
                     {
-                        UserId = nextEvent.UserId,
-                        LocationId = nextEvent.LocationId,
+                        UserId = _event.UserId,
+                        LocationId = _event.LocationId,
                         Action = AuditAction.REQUEST_FOOTAGE,
-                        Result = RequestResult.FootageNotFound,
-                        Nickname = nextEvent.Nickname,
+                        Result = RequestResult.SasGenerationFailed,
+                        Nickname = _event.Nickname,
                         CreatedAtUtc = DateTime.UtcNow
                     });
 
-                    await _dbContext.SaveChangesAsync(ct);
                 }
                 else
                 {
-                    try
-                    {
-                        sasUrl = await _sasUrlClient.GetSasUrlAsync(footageInfo.BlobName, ct);
-
-                        if (string.IsNullOrEmpty(sasUrl))
-                        {
-                            nextEvent.Status = ProcessingStatus.Failed;
-                            nextEvent.ErrorMessage = RequestResult.SasGenerationFailed;
-
-                            _logService.AddAudit(new AuditLog
-                            {
-                                UserId = nextEvent.UserId,
-                                LocationId = nextEvent.LocationId,
-                                Action = AuditAction.REQUEST_FOOTAGE,
-                                Result = RequestResult.SasGenerationFailed,
-                                Nickname = nextEvent.Nickname,
-                                CreatedAtUtc = DateTime.UtcNow
-                            });
-
-                        }
-                        else
-                        {
-                            nextEvent.SasUrl = sasUrl;
-                            nextEvent.Status = ProcessingStatus.Completed;
-
-                            await _dbContext.SaveChangesAsync(ct);
-                        }
-
-                    }
-                    catch (OperationCanceledException) when (ct.IsCancellationRequested)
-                    {
-                        throw;
-                    }
-
-                    await _dbContext.SaveChangesAsync(ct);
+                    _event.SasUrl = sasUrl;
+                    _event.Status = ProcessingStatus.Completed;
                 }
 
             }
-
-
+            
+            await _dbContext.SaveChangesAsync(ct);
+            return true;
         }
+
+             
+        
 
         public async Task<bool> ClearEvent(long id, CancellationToken ct)
         {

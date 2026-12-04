@@ -5,6 +5,8 @@ namespace SecurityFootage.Domain
         Pending,
         Processing,
         Completed,
-        Failed
+        Failed,
+        FootageNotFound,
+        SasGenerationFailed
     }
 }

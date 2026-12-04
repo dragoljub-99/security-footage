@@ -21,6 +21,11 @@ namespace SecurityFootage.Sas.Infrastructure.Services
             var blobClient = serviceClient.GetBlobContainerClient(containerName)
                                           .GetBlobClient(blobName);
             
+            if (!await blobClient.ExistsAsync(ct))
+            {
+                throw new FileNotFoundException($"Blob {blobName} was not found");
+            }
+            
             DateTimeOffset now = DateTimeOffset.UtcNow;
             DateTimeOffset startsOn = now.AddMinutes(-5);
             DateTimeOffset expireOn = now.AddMinutes(5);

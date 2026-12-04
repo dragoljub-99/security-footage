@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using SecurityFootage.Infrastructure.Services;
 
 
@@ -17,7 +18,10 @@ builder.Services.AddHttpClient<SasUrlClient>(client =>
     client.BaseAddress = new Uri(baseUrl);
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 var app = builder.Build();
 
 app.MapControllers();

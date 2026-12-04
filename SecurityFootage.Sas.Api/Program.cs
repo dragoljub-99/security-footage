@@ -18,9 +18,18 @@ app.UseHttpsRedirection();
 
 app.MapGet("/footage/downloadUrl/{blobName}", async (string blobName, ISasService _sasService, CancellationToken ct) =>
 {
-    string url = await _sasService.GenerateDownloadUrlAsync(blobName, ct);
+    try
+    {
+        string url = await _sasService.GenerateDownloadUrlAsync(blobName, ct);
 
-    return Results.Ok(new {downloadUrl = url});
+        return Results.Ok(new { downloadUrl = url });
+    }
+    catch (FileNotFoundException ex)
+    {
+        return Results.NotFound(new {message = ex.Message});
+    }
+
+
 });
 
 app.Run();

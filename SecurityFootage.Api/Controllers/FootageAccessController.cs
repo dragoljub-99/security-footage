@@ -34,20 +34,24 @@ namespace SecurityFootage.Api.Controllers
 
             if (result.Result == RequestResult.InvalidUser)
             {
-                return StatusCode(StatusCodes.Status401Unauthorized, result);
+                return StatusCode(StatusCodes.Status401Unauthorized, result.Result);
             }
             if (result.Result == RequestResult.InvalidAccess)
             {
-                return StatusCode(StatusCodes.Status403Forbidden, result);
+                return StatusCode(StatusCodes.Status403Forbidden, result.Result);
+            }
+            if (result.Result == RequestResult.LocationNotFound)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, result.Result);
             }
             if (result.Result == RequestResult.EventCreated)
             {
-                AcceptedAtAction(nameof(FootageResponse), new { id = result.JobId }, result);
+                return AcceptedAtAction(nameof(FootageResponse), new { id = result.JobId }, result.Result);
             }
 
             return StatusCode(StatusCodes.Status500InternalServerError, "Unexpected error");
         }
-        [HttpGet("{id:long}")]
+        [HttpGet("{id:long}")]//requestId
         public async Task<ActionResult<FootageRequestStatusResponse>> FootageResponse([FromRoute] long id, CancellationToken ct)
         {
             var job = await _footageService.GetFootageAccessJobAsync(id, ct);
@@ -60,7 +64,6 @@ namespace SecurityFootage.Api.Controllers
             return Ok(new FootageRequestStatusResponse
             {
                 Id = job.Id,
-                Message = job.ErrorMessage,
                 Status = job.Status,
                 SasUrl = job.SasUrl
             });

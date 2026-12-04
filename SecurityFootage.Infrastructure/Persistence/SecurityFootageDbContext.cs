@@ -91,10 +91,6 @@ namespace SecurityFootage.Infrastructure.Persistence
                 entity.Property(x => x.SasUrl)
                       .IsRequired(false);
 
-                entity.Property(x => x.ErrorMessage)
-                       .IsRequired()
-                       .HasConversion<string>();
-
                 entity.HasOne(x => x.User)
                       .WithMany(e => e.EventQueues)
                       .HasForeignKey(u => u.UserId)

@@ -57,7 +57,7 @@ namespace SecurityFootageTester
                     }
                     else
                     {
-                        HandleBadCodes(response, "Jeca");
+                        HandleCodes(response, "Jeca");
                     }
                 }
                 else if (decideUser > 2 && decideUser <= 6)
@@ -75,7 +75,7 @@ namespace SecurityFootageTester
                     }
                     else
                     {                      
-                        HandleBadCodes(response, "Drki");
+                        HandleCodes(response, "Drki");
                     }
                 }
                 else
@@ -93,7 +93,7 @@ namespace SecurityFootageTester
                     }
                     else
                     {
-                        HandleBadCodes(response, "Dzoni");
+                        HandleCodes(response, "Dzoni");
                     }
                 }
 

@@ -109,11 +109,11 @@ namespace SecurityFootageExercise.Infrastructure.Services
                     if (hasAccess)
                     {
 
-                        jobId = await _eventProcessingService.AddAsync(new Event
+                        jobId = _eventProcessingService.AddAsync(new Event
                         {
                             UserId = user.Id,
                             Nickname = nickName,
-                            LocationId = savedLocation.Id,
+                            LocationId = savedLocation.Id,                   
                             CreatedAtUtc = DateTime.UtcNow,
                             Status = ProcessingStatus.Pending
                         }, ct);

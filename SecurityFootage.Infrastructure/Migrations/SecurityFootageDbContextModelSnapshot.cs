@@ -71,7 +71,6 @@ namespace SecurityFootage.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ErrorMessage")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("LocationId")

@@ -11,23 +11,29 @@ namespace SecurityFootage.Infrastructure.Services
         {
             _scopeFactory = scopeFactory;
         }
-        
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                await using var scope = _scopeFactory.CreateAsyncScope();
-
-                var eventProcessing = scope.ServiceProvider.GetRequiredService<EventProcessing>();
-
-                var _event = eventProcessing.GetEventAsync(stoppingToken);
-
-                if (_event == null)
+                try
                 {
-                    continue;
+                    await using var scope = _scopeFactory.CreateAsyncScope();
+
+                    var eventProcessing = scope.ServiceProvider.GetRequiredService<EventProcessing>();
+
+                    bool processed = await eventProcessing.ProcessEvent(stoppingToken);
+
+                    if (!processed)
+                    {
+                        await Task.Delay(1000, stoppingToken);
+                    }
+                }
+                catch(OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
                 }
 
-                await eventProcessing.ProcessEvent(stoppingToken);
             }
         }
     }
