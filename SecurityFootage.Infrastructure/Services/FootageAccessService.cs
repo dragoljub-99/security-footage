@@ -82,7 +82,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
         {
 
             Location? savedLocation = null;
-            long? jobId = null;
+            Event? createdEvent = null;
 
             RequestResult result = RequestResult.InvalidUser;
 
@@ -109,14 +109,14 @@ namespace SecurityFootageExercise.Infrastructure.Services
                     if (hasAccess)
                     {
 
-                        jobId = _eventProcessingService.AddAsync(new Event
+                        createdEvent = _eventProcessingService.Add(new Event
                         {
                             UserId = user.Id,
                             Nickname = nickName,
                             LocationId = savedLocation.Id,                   
                             CreatedAtUtc = DateTime.UtcNow,
                             Status = ProcessingStatus.Pending
-                        }, ct);
+                        });
                         
                         result = RequestResult.EventCreated;
 
@@ -136,16 +136,16 @@ namespace SecurityFootageExercise.Infrastructure.Services
 
             await _dbContext.SaveChangesAsync(ct);
 
-           return new FootageAccessResponse(result, jobId);
+           return new FootageAccessResponse(result, createdEvent?.Id);
         }
 
-        public async Task<Event?> GetFootageAccessJobAsync(long Id, CancellationToken ct)
+        public async Task<Event?> GetEventAsync(long Id, CancellationToken ct)
         {
-            var requestStatus = await _dbContext.EventQueue.FirstOrDefaultAsync(e => e.Id == Id, ct);
+            var _event = await _dbContext.EventQueue.FirstOrDefaultAsync(e => e.Id == Id, ct);
 
-            if (requestStatus != null)
+            if (_event != null)
             {
-                return requestStatus;
+                return _event;
             }
 
             return null;

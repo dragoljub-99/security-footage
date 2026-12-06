@@ -10,6 +10,7 @@ namespace SecurityFootage.Domain
             FootageNotFound,
             SasGenerationFailed,
             EventNotFound,
-            EventCreated
+            EventCreated,
+            UnexpectedError
         }
 }

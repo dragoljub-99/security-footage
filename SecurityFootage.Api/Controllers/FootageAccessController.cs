@@ -20,7 +20,7 @@ namespace SecurityFootage.Api.Controllers
         }
 
         [HttpPost("retrieve")]
-        public async Task<ActionResult<FootageAccessResponse>?> Retrieve([FromBody] FootageRequestDto dto,
+        public async Task<ActionResult<FootageAccessResponse>> Retrieve([FromBody] FootageRequestDto dto,
                                                   [FromHeader(Name = "NickName")] string nickName,
                                                   CancellationToken ct)
         {
@@ -34,27 +34,31 @@ namespace SecurityFootage.Api.Controllers
 
             if (result.Result == RequestResult.InvalidUser)
             {
-                return StatusCode(StatusCodes.Status401Unauthorized, result.Result);
+                return Unauthorized(result);
             }
             if (result.Result == RequestResult.InvalidAccess)
             {
-                return StatusCode(StatusCodes.Status403Forbidden, result.Result);
+                return StatusCode(StatusCodes.Status403Forbidden, result);
             }
             if (result.Result == RequestResult.LocationNotFound)
             {
-                return StatusCode(StatusCodes.Status400BadRequest, result.Result);
+                return BadRequest(result);
             }
             if (result.Result == RequestResult.EventCreated)
             {
-                return AcceptedAtAction(nameof(FootageResponse), new { id = result.JobId }, result.Result);
+                return AcceptedAtAction(nameof(FootageResponse), new { id = result.JobId }, new
+                {
+                    JobId = result.JobId,
+                    Result = result.Result
+                });
             }
 
-            return StatusCode(StatusCodes.Status500InternalServerError, "Unexpected error");
+            return StatusCode(StatusCodes.Status500InternalServerError, new FootageAccessResponse(RequestResult.UnexpectedError, null));
         }
         [HttpGet("{id:long}")]//requestId
         public async Task<ActionResult<FootageRequestStatusResponse>> FootageResponse([FromRoute] long id, CancellationToken ct)
         {
-            var job = await _footageService.GetFootageAccessJobAsync(id, ct);
+            var job = await _footageService.GetEventAsync(id, ct);
 
             if (job is null)
             {

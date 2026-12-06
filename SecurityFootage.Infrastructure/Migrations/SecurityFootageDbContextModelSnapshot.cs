@@ -70,9 +70,6 @@ namespace SecurityFootage.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("ErrorMessage")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<long>("LocationId")
                         .HasColumnType("bigint");
 

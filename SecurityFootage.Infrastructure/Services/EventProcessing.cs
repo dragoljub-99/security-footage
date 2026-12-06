@@ -27,11 +27,11 @@ namespace SecurityFootage.Infrastructure.Services
             _logger = logger;
         }
 
-        public long AddAsync(Event _event, CancellationToken ct)
+        public Event Add(Event newEvent)
         {
-            _dbContext.EventQueue.Add(_event);
+            _dbContext.EventQueue.Add(newEvent);
 
-            return _event.Id;
+            return newEvent;
         }
 
 
@@ -117,7 +117,7 @@ namespace SecurityFootage.Infrastructure.Services
                 }
 
             }
-            
+
             await _dbContext.SaveChangesAsync(ct);
             return true;
         }
