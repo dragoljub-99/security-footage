@@ -29,7 +29,7 @@ namespace SecurityFootage.Infrastructure.Services
 
         public Event Add(Event newEvent)
         {
-            _dbContext.EventQueue.Add(newEvent);
+            _dbContext.Events.Add(newEvent);
 
             return newEvent;
         }
@@ -38,7 +38,7 @@ namespace SecurityFootage.Infrastructure.Services
         public async Task<Event?> GetEventAsync(CancellationToken ct)
         {
 
-            return await _dbContext.EventQueue.OrderBy(e => e.CreatedAtUtc)
+            return await _dbContext.Events.OrderBy(e => e.CreatedAtUtc)
                                                .Where(e => e.Status == ProcessingStatus.Pending)
                                                .FirstOrDefaultAsync(ct);
         }
@@ -121,25 +121,6 @@ namespace SecurityFootage.Infrastructure.Services
             await _dbContext.SaveChangesAsync(ct);
             return true;
         }
-
-             
-        
-
-        public async Task<bool> ClearEvent(long id, CancellationToken ct)
-        {
-            var currentEvent = await _dbContext.EventQueue.FindAsync(id, ct);
-
-            if (currentEvent != null)
-            {
-                _dbContext.EventQueue.Remove(currentEvent);
-                await _dbContext.SaveChangesAsync(ct);
-                return true;
-            }
-
-            return false;
-
-        }
-
 
     }
 

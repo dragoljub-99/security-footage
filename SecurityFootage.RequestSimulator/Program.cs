@@ -1,12 +1,7 @@
-﻿using System.Net.NetworkInformation;
-using System.Runtime.CompilerServices;
-using System.Net.Http.Json;
-using System.Text;
+﻿using System.Text;
 using System.Net;
-using System.Security.Cryptography.X509Certificates;
-using System.Reflection.Emit;
 
-namespace SecurityFootageTester
+namespace SecurityFootage.RequestSimulator
 {
     public class Program
     {

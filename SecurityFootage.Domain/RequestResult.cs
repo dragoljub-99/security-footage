@@ -9,8 +9,7 @@ namespace SecurityFootage.Domain
             Conflict,
             FootageNotFound,
             SasGenerationFailed,
-            EventNotFound,
-            EventCreated,
+            JobCreated,
             UnexpectedError
         }
 }

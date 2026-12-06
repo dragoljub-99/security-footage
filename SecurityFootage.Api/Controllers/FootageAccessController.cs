@@ -44,9 +44,9 @@ namespace SecurityFootage.Api.Controllers
             {
                 return BadRequest(result);
             }
-            if (result.Result == RequestResult.EventCreated)
+            if (result.Result == RequestResult.JobCreated)
             {
-                return AcceptedAtAction(nameof(FootageResponse), new { id = result.JobId }, new
+                return AcceptedAtAction(nameof(RequestStatus), new { requestId = result.JobId }, new
                 {
                     JobId = result.JobId,
                     Result = result.Result
@@ -55,21 +55,21 @@ namespace SecurityFootage.Api.Controllers
 
             return StatusCode(StatusCodes.Status500InternalServerError, new FootageAccessResponse(RequestResult.UnexpectedError, null));
         }
-        [HttpGet("{id:long}")]//requestId
-        public async Task<ActionResult<FootageRequestStatusResponse>> FootageResponse([FromRoute] long id, CancellationToken ct)
+        [HttpGet("{requestId:long}")]
+        public async Task<ActionResult<FootageRequestStatusResponse>> RequestStatus([FromRoute] long requestId, CancellationToken ct)
         {
-            var job = await _footageService.GetEventAsync(id, ct);
+            var _event = await _footageService.GetEventAsync(requestId, ct);
 
-            if (job is null)
+            if (_event is null)
             {
                 return NotFound();
             }
 
             return Ok(new FootageRequestStatusResponse
             {
-                Id = job.Id,
-                Status = job.Status,
-                SasUrl = job.SasUrl
+                Id = _event.Id,
+                Status = _event.Status,
+                SasUrl = _event.SasUrl
             });
         }
 

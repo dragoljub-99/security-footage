@@ -6,9 +6,9 @@ using SecurityFootage.Infrastructure.Abstractions;
 using SecurityFootage.Infrastructure.Exceptions;
 using SecurityFootage.Infrastructure.Persistence;
 using SecurityFootage.Infrastructure.Services;
-using SecurityFootageExercise.Infrastructure.Services;
 
-namespace SecurityFootage.Infrastructure.Services
+
+namespace SecurityFootage.Infrastructure
 {
     public static class DependencyInjection
     {

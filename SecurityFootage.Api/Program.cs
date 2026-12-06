@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using SecurityFootage.Infrastructure.Services;
+using SecurityFootage.Infrastructure;
 
 
 var builder = WebApplication.CreateBuilder(args);

@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SecurityFootage.Infrastructure.Services;
 using SecurityFootage.DatabaseProvisioning.Exceptions;
 using SecurityFootage.Infrastructure.Abstractions;
+using SecurityFootage.Infrastructure;
 
 
 

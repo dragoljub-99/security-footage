@@ -12,7 +12,7 @@ namespace SecurityFootage.Infrastructure.Persistence
 
         public DbSet<User> Users => Set<User>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-        public DbSet<Event> EventQueue => Set<Event>();
+        public DbSet<Event> Events => Set<Event>();
         public DbSet<Location> Locations => Set<Location>();
         public DbSet<UserLocationAccess> UserAccesses => Set<UserLocationAccess>();
         public DbSet<FootageInformation> FootagesInfo => Set<FootageInformation>();

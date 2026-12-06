@@ -6,7 +6,7 @@ using SecurityFootage.Domain.Interfaces;
 using SecurityFootage.Domain.Results;
 using SecurityFootage.Infrastructure.Services;
 
-namespace SecurityFootageExercise.Infrastructure.Services
+namespace SecurityFootage.Infrastructure.Services
 {
     public class FootageAccessService : IFootageAccessService
     {
@@ -118,7 +118,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
                             Status = ProcessingStatus.Pending
                         });
                         
-                        result = RequestResult.EventCreated;
+                        result = RequestResult.JobCreated;
 
                     }
                 }
@@ -141,7 +141,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
 
         public async Task<Event?> GetEventAsync(long Id, CancellationToken ct)
         {
-            var _event = await _dbContext.EventQueue.FirstOrDefaultAsync(e => e.Id == Id, ct);
+            var _event = await _dbContext.Events.FirstOrDefaultAsync(e => e.Id == Id, ct);
 
             if (_event != null)
             {
@@ -150,6 +150,7 @@ namespace SecurityFootageExercise.Infrastructure.Services
 
             return null;
         } 
+
 
         public async Task<User?> GetUserByNicknameAsync(string nickName, CancellationToken ct)
         {
