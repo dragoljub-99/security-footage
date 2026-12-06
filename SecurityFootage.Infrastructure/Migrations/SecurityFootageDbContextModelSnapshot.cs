@@ -43,14 +43,6 @@ namespace SecurityFootage.Infrastructure.Migrations
                     b.Property<string>("Nickname")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RequestedCity")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<string>("RequestedCountry")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<string>("Result")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -67,7 +59,7 @@ namespace SecurityFootage.Infrastructure.Migrations
                     b.ToTable("AuditLogs", (string)null);
                 });
 
-            modelBuilder.Entity("SecurityFootage.Domain.Entities.EventQueue", b =>
+            modelBuilder.Entity("SecurityFootage.Domain.Entities.Event", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -78,15 +70,19 @@ namespace SecurityFootage.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<long?>("LocationId")
+                    b.Property<long>("LocationId")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Nickname")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("SasUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
@@ -97,7 +93,7 @@ namespace SecurityFootage.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("EventQueues", (string)null);
+                    b.ToTable("EventQueue", (string)null);
                 });
 
             modelBuilder.Entity("SecurityFootage.Domain.Entities.FootageInformation", b =>
@@ -213,11 +209,13 @@ namespace SecurityFootage.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SecurityFootage.Domain.Entities.EventQueue", b =>
+            modelBuilder.Entity("SecurityFootage.Domain.Entities.Event", b =>
                 {
                     b.HasOne("SecurityFootage.Domain.Entities.Location", "Location")
-                        .WithMany()
-                        .HasForeignKey("LocationId");
+                        .WithMany("EventQueues")
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("SecurityFootage.Domain.Entities.User", "User")
                         .WithMany("EventQueues")
@@ -262,6 +260,8 @@ namespace SecurityFootage.Infrastructure.Migrations
 
             modelBuilder.Entity("SecurityFootage.Domain.Entities.Location", b =>
                 {
+                    b.Navigation("EventQueues");
+
                     b.Navigation("FootagesInfo");
 
                     b.Navigation("UserAccesses");

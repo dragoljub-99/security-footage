@@ -12,7 +12,7 @@ namespace SecurityFootage.Infrastructure.Persistence
 
         public DbSet<User> Users => Set<User>();
         public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-        public DbSet<EventQueue> EventQueues => Set<EventQueue>();
+        public DbSet<Event> EventQueue => Set<Event>();
         public DbSet<Location> Locations => Set<Location>();
         public DbSet<UserLocationAccess> UserAccesses => Set<UserLocationAccess>();
         public DbSet<FootageInformation> FootagesInfo => Set<FootageInformation>();
@@ -60,12 +60,6 @@ namespace SecurityFootage.Infrastructure.Persistence
                 entity.Property(x => x.Nickname)
                 .IsRequired(false);
 
-                entity.Property(x => x.RequestedCountry)
-                      .HasMaxLength(150);
-
-                 entity.Property(x => x.RequestedCity)
-                       .HasMaxLength(150);
-
                 entity.HasOne(x => x.User)
                 .WithMany(x => x.AuditLogs)
                 .HasForeignKey(u => u.UserId)
@@ -78,21 +72,33 @@ namespace SecurityFootage.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.NoAction);
             });
 
-            modelBuilder.Entity<EventQueue>(entity =>
+            modelBuilder.Entity<Event>(entity =>
             {
-                entity.ToTable("EventQueues");
+                entity.ToTable("EventQueue");
 
                 entity.HasKey(x => x.Id);
                 
-                entity.Property(x => x.Status)
+                entity.Property(x => x.Nickname)
                     .IsRequired();
 
                 entity.Property(x => x.CreatedAtUtc)
                       .IsRequired();
 
+                entity.Property(x => x.Status)
+                      .IsRequired()
+                      .HasConversion<string>();
+
+                entity.Property(x => x.SasUrl)
+                      .IsRequired(false);
+
                 entity.HasOne(x => x.User)
                       .WithMany(e => e.EventQueues)
                       .HasForeignKey(u => u.UserId)
+                      .IsRequired();
+
+                entity.HasOne(x => x.Location)
+                      .WithMany(e => e.EventQueues)
+                      .HasForeignKey(l => l.LocationId)
                       .IsRequired();
             });
 

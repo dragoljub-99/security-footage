@@ -1,12 +1,10 @@
 using SecurityFootage.Sas.Infrastructure.Services;
-using SecurityFootage.Sas.Infrastructure.Interfaces;
-using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddScoped<ISasService, SasService>();
+builder.Services.AddScoped<SasService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -16,11 +14,20 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGet("/footage/downloadUrl/{blobName}", async (string blobName, ISasService _sasService, CancellationToken ct) =>
+app.MapGet("/footage/downloadUrl/{blobName}", async (string blobName, SasService _sasService, CancellationToken ct) =>
 {
-    string url = await _sasService.GenerateDownloadUrlAsync(blobName, ct);
+    try
+    {
+        string url = await _sasService.GenerateDownloadUrlAsync(blobName, ct);
 
-    return Results.Ok(new {downloadUrl = url});
+        return Results.Ok(new { downloadUrl = url });
+    }
+    catch (FileNotFoundException ex)
+    {
+        return Results.NotFound(new {message = ex.Message});
+    }
+
+
 });
 
 app.Run();

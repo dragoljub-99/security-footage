@@ -100,7 +100,7 @@ namespace SecurityFootage.DatabaseProvisioning
         {
             var builder = Host.CreateApplicationBuilder(args);
 
-            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddPersistence(builder.Configuration);
 
             using var host = builder.Build();
             using var scope = host.Services.CreateScope();

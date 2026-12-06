@@ -14,8 +14,8 @@ namespace SecurityFootageTester
         private static readonly string HeaderName = "NickName";
         private static readonly string RequestBody = """
         {
-            "Country" : "Texas",
-            "City" : "Bay Street Park"
+            "Country" : "Florida",
+            "City" : "Miami"
         }
         """;
 
@@ -24,7 +24,7 @@ namespace SecurityFootageTester
         public static async Task Main(string[] args)
         {
             
-            Console.WriteLine("Welcome to security footage tester for footage demand.");
+            Console.WriteLine("Welcome to security footage tester for footage requests.");
 
             while (true)
             {
@@ -47,7 +47,7 @@ namespace SecurityFootageTester
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
                     Console.WriteLine("Jeca demands footage..\n");
 
-                    HttpResponseMessage response = await CallFootage(RequestBody, "Jeca");
+                    HttpResponseMessage response = await CallFootage(RequestBody);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -57,7 +57,7 @@ namespace SecurityFootageTester
                     }
                     else
                     {
-                        HandleBadCodes(response, "Jeca");
+                        HandleCodes(response, "Jeca");
                     }
                 }
                 else if (decideUser > 2 && decideUser <= 6)
@@ -65,7 +65,7 @@ namespace SecurityFootageTester
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
                     Console.WriteLine("Drki demands footage..");
 
-                    HttpResponseMessage response = await CallFootage(RequestBody, "Drki");
+                    HttpResponseMessage response = await CallFootage(RequestBody);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -75,7 +75,7 @@ namespace SecurityFootageTester
                     }
                     else
                     {                      
-                        HandleBadCodes(response, "Drki");
+                        HandleCodes(response, "Drki");
                     }
                 }
                 else
@@ -83,7 +83,7 @@ namespace SecurityFootageTester
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
                     Console.WriteLine("Dzoni demands footage...");
 
-                    HttpResponseMessage response = await CallFootage(RequestBody, "Dzoni");
+                    HttpResponseMessage response = await CallFootage(RequestBody);
 
                     if (response.IsSuccessStatusCode)
                     {
@@ -93,7 +93,7 @@ namespace SecurityFootageTester
                     }
                     else
                     {
-                        HandleBadCodes(response, "Dzoni");
+                        HandleCodes(response, "Dzoni");
                     }
                 }
 
@@ -107,7 +107,7 @@ namespace SecurityFootageTester
             return str.Replace("/r", "").Replace("/n", " ").Trim();
         }
         
-        public static HttpStatusCode HandleBadCodes(HttpResponseMessage response, string nickname)
+        public static HttpStatusCode HandleCodes(HttpResponseMessage response, string nickname)
         {
             switch (response.StatusCode)
             {
@@ -137,7 +137,7 @@ namespace SecurityFootageTester
             return DateTime.Now;
         }
 
-        public static async Task<HttpResponseMessage> CallFootage(string? requestBody, string nickname, CancellationToken ct = default)
+        public static async Task<HttpResponseMessage> CallFootage(string nickname, CancellationToken ct = default)
         {
             try
             {
@@ -157,13 +157,13 @@ namespace SecurityFootageTester
             catch (HttpRequestException)
             {
                 Console.WriteLine("Network error..");
-                var msg = new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable);
+                var msg = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
                 return msg;
             }
             catch (TaskCanceledException)
             {
                 Console.WriteLine("Timeout...");
-                var msg = new HttpResponseMessage(System.Net.HttpStatusCode.RequestTimeout);
+                var msg = new HttpResponseMessage(HttpStatusCode.RequestTimeout);
                 return msg;
             }
 

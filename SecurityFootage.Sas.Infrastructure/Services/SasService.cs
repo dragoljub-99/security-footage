@@ -2,11 +2,10 @@ using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
-using SecurityFootage.Sas.Infrastructure.Interfaces;
 
 namespace SecurityFootage.Sas.Infrastructure.Services
 {
-    public class SasService : ISasService
+    public class SasService
     {
         public async Task<string> GenerateDownloadUrlAsync(string blobName, CancellationToken ct = default)
         {
@@ -20,6 +19,11 @@ namespace SecurityFootage.Sas.Infrastructure.Services
 
             var blobClient = serviceClient.GetBlobContainerClient(containerName)
                                           .GetBlobClient(blobName);
+            
+            if (!await blobClient.ExistsAsync(ct))
+            {
+                throw new FileNotFoundException($"Blob {blobName} was not found");
+            }
             
             DateTimeOffset now = DateTimeOffset.UtcNow;
             DateTimeOffset startsOn = now.AddMinutes(-5);

@@ -4,6 +4,7 @@ using SecurityFootage.Domain.Entities;
 using SecurityFootage.Domain.Interfaces;
 using SecurityFootage.Api.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
+using SecurityFootage.Domain.Results;
 
 namespace SecurityFootage.Api.Controllers
 {
@@ -19,7 +20,7 @@ namespace SecurityFootage.Api.Controllers
         }
 
         [HttpPost("retrieve")]
-        public async Task<ActionResult<string>?> Retrieve([FromBody] FootageRequestDto dto,
+        public async Task<ActionResult<FootageAccessResponse>> Retrieve([FromBody] FootageRequestDto dto,
                                                   [FromHeader(Name = "NickName")] string nickName,
                                                   CancellationToken ct)
         {
@@ -28,36 +29,54 @@ namespace SecurityFootage.Api.Controllers
                 Country = dto.Country,
                 City = dto.City
             };
-           
+
             var result = await _footageService.RequestFootageAccessAsync(location, nickName, ct);
 
-           if (result.Result == RequestResult.InvalidUser)
+            if (result.Result == RequestResult.InvalidUser)
             {
-                return Unauthorized();
+                return Unauthorized(result);
             }
             if (result.Result == RequestResult.InvalidAccess)
             {
-                return Forbid();
+                return StatusCode(StatusCodes.Status403Forbidden, result);
             }
-            if (result.Result == RequestResult.FootageNotFound)
+            if (result.Result == RequestResult.LocationNotFound)
+            {
+                return BadRequest(result);
+            }
+            if (result.Result == RequestResult.EventCreated)
+            {
+                return AcceptedAtAction(nameof(FootageResponse), new { id = result.JobId }, new
+                {
+                    JobId = result.JobId,
+                    Result = result.Result
+                });
+            }
+
+            return StatusCode(StatusCodes.Status500InternalServerError, new FootageAccessResponse(RequestResult.UnexpectedError, null));
+        }
+        [HttpGet("{id:long}")]//requestId
+        public async Task<ActionResult<FootageRequestStatusResponse>> FootageResponse([FromRoute] long id, CancellationToken ct)
+        {
+            var job = await _footageService.GetEventAsync(id, ct);
+
+            if (job is null)
             {
                 return NotFound();
             }
-            if (result.Result == RequestResult.SasGenerationFailed)
-            {
-                return StatusCode(StatusCodes.Status502BadGateway, "Failed to generate SAS link");
-            }
-            if (result.Result == RequestResult.Success)
-            {
-                return result.SasUrl!;
-            }
 
-            return StatusCode(StatusCodes.Status500InternalServerError, "Unexpected error");
+            return Ok(new FootageRequestStatusResponse
+            {
+                Id = job.Id,
+                Status = job.Status,
+                SasUrl = job.SasUrl
+            });
         }
 
+
         [HttpPost("create")]
-        public async Task<ActionResult<UserCreatedDto>> Create([FromBody] UserCreateDto dto, 
-                                                               [FromHeader(Name = "NickName")] string nickName, 
+        public async Task<ActionResult<UserCreatedDto>> Create([FromBody] UserCreateDto dto,
+                                                               [FromHeader(Name = "NickName")] string nickName,
                                                                CancellationToken ct)
         {
             var user = new User
@@ -83,7 +102,7 @@ namespace SecurityFootage.Api.Controllers
                 return Problem(statusCode: StatusCodes.Status500InternalServerError,
                                title: "Unexpected user creation result");
             }
-            
+
             var response = new UserCreatedDto(result.User.Id, result.User.Nickname, result.User.CreatedAtUtc);
 
             return StatusCode(StatusCodes.Status201Created, response);

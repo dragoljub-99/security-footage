@@ -1,10 +1,12 @@
 namespace SecurityFootage.Domain
 {
-    public enum QueueProcessingStatus
+    public enum ProcessingStatus
     {
         Pending,
         Processing,
         Completed,
-        Failed
+        Failed,
+        FootageNotFound,
+        SasGenerationFailed
     }
 }

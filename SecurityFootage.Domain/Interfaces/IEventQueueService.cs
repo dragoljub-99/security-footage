@@ -4,6 +4,6 @@ namespace SecurityFootage.Domain.Interfaces
 {
     public interface IEventQueueService
     {
-        void Enqueue(EventQueue eventQueue);
+        void Enqueue(Event eventQueue);
     }
 }
