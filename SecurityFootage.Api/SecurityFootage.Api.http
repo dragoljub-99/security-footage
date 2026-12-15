@@ -1,3 +1,7 @@
 @SecurityFootageExercise.Api_HostAddress = http://localhost:5291
+@blobName = replace-with-a-blob-name.mp4
+
+###
+GET {{SecurityFootageExercise.Api_HostAddress}}/footage/downloadUrl/{{blobName}}
 
 ###
