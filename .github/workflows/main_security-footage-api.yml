@@ -5,12 +5,12 @@ name: Build and deploy ASP.Net Core app to Azure Web App - security-footage-api
 
 on:
   workflow_run:
-  workflows:
-    - SecurityFootage CI
-  types:
-  - completed
-  branches:
-  - main 
+    workflows:
+      - SecurityFootage CI
+    types:
+      - completed
+    branches:
+      - main
 
 jobs:
   build:
