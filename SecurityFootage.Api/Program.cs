@@ -58,4 +58,8 @@ app.MapGet($"{sasDownloadUrlPath}/{{blobName}}", async (string blobName, SasServ
     }
 });
 
+app.MapGet("/health", () => Results.Ok("API is running"));
+
+
+
 app.Run();
