@@ -15,6 +15,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecurityFootage.RequestSimu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecurityFootage.Sas.Infrastructure", "SecurityFootage.Sas.Infrastructure\SecurityFootage.Sas.Infrastructure.csproj", "{572D5B07-8558-4CB2-8DF5-2B9A2D8ACED7}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SecurityFootage.Functions", "SecurityFootage.Functions", "{930C6F41-DBBF-D77A-F3E9-CD74FAE6D0F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecurityFootage_Functions", "SecurityFootage.Functions\SecurityFootage_Functions.csproj", "{62984A7C-5005-4AE7-AD42-CB32B74A2E02}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -97,8 +101,23 @@ Global
 		{572D5B07-8558-4CB2-8DF5-2B9A2D8ACED7}.Release|x64.Build.0 = Release|Any CPU
 		{572D5B07-8558-4CB2-8DF5-2B9A2D8ACED7}.Release|x86.ActiveCfg = Release|Any CPU
 		{572D5B07-8558-4CB2-8DF5-2B9A2D8ACED7}.Release|x86.Build.0 = Release|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Debug|x64.Build.0 = Debug|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Debug|x86.Build.0 = Debug|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Release|x64.ActiveCfg = Release|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Release|x64.Build.0 = Release|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Release|x86.ActiveCfg = Release|Any CPU
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{62984A7C-5005-4AE7-AD42-CB32B74A2E02} = {930C6F41-DBBF-D77A-F3E9-CD74FAE6D0F0}
 	EndGlobalSection
 EndGlobal
