@@ -40,7 +40,7 @@ namespace SecurityFootage.Sas.Infrastructure.Services
             {
                 BlobContainerName = containerName,
                 BlobName = blobName,
-                Resource = "r",
+                Resource = "b",
                 StartsOn = startsOn,
                 ExpiresOn = expireOn,
                 Protocol = SasProtocol.Https,
