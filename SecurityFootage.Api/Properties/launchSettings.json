@@ -17,7 +17,7 @@
       "applicationUrl": "http://localhost:5291",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "GenerateSasUrl__BaseUrl": "http://localhost:5291/footage/downloadUrl/"
+        "GenerateSasUrl__BaseUrl": "http://localhost:7071/api/footage/downloadUrl/"
       }
     },
     "https": {

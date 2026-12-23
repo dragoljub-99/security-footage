@@ -19,6 +19,13 @@ builder.Services.AddHttpClient<SasUrlClient>(client =>
                      ?? throw new InvalidOperationException("Base url is not configured");
 
     client.BaseAddress = new Uri(baseUrl);
+
+    string? functionKey = builder.Configuration["GenerateSasUrl:FunctionKey"];
+
+    if (string.IsNullOrWhiteSpace(functionKey))
+    {
+        client.DefaultRequestHeaders.Add("x-functions-key", functionKey);
+    }
 });
 
 builder.Services.AddControllers().AddJsonOptions(options =>
