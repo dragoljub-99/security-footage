@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SecurityFootage.Sas.Infrastructure.Services;
 
-namespace SecurityFootage.Functions;
+namespace SecurityFootage_Functions;
 
 public class GenerateSasUrlFunction
 {

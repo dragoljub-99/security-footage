@@ -11,7 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddHostedService<EventWorker>();
+//builder.Services.AddHostedService<EventWorker>();
 builder.Services.AddScoped<SasService>();
 builder.Services.AddHttpClient<SasUrlClient>(client =>
 {
