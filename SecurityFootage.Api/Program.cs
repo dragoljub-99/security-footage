@@ -11,7 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddInfrastructure(builder.Configuration);
-//builder.Services.AddHostedService<EventWorker>();
+builder.Services.AddHostedService<EventWorker>();
 builder.Services.AddScoped<SasService>();
 builder.Services.AddHttpClient<SasUrlClient>(client =>
 {
@@ -22,7 +22,7 @@ builder.Services.AddHttpClient<SasUrlClient>(client =>
 
     string? functionKey = builder.Configuration["GenerateSasUrl:FunctionKey"];
 
-    if (string.IsNullOrWhiteSpace(functionKey))
+    if (!string.IsNullOrWhiteSpace(functionKey))
     {
         client.DefaultRequestHeaders.Add("x-functions-key", functionKey);
     }

@@ -35,7 +35,7 @@ namespace SecurityFootage.Infrastructure.Services
 
                     if (!processed)
                     {
-                        await Task.Delay(1000, stoppingToken);
+                        await Task.Delay(30000, stoppingToken);
                     }
                 }
                 catch(OperationCanceledException) when (stoppingToken.IsCancellationRequested)
