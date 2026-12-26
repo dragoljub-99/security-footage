@@ -2,9 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.OpenApi;
 using SecurityFootage.Infrastructure.Services;
 using SecurityFootage.Infrastructure;
-using SecurityFootage.Sas.Infrastructure.Services;
 
-const string sasDownloadUrlPath = "/footage/downloadUrl";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
@@ -12,7 +10,6 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHostedService<EventWorker>();
-builder.Services.AddScoped<SasService>();
 builder.Services.AddHttpClient<SasUrlClient>(client =>
 {
     string baseUrl = builder.Configuration["GenerateSasUrl:BaseUrl"]
@@ -35,8 +32,7 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 var app = builder.Build();
 
 
-app.UseWhen(context => context.Request.Path.StartsWithSegments(sasDownloadUrlPath)
-                       || context.Request.Path.StartsWithSegments("/openapi"),
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/openapi"),
             branch => branch.UseHttpsRedirection());
 
 if (app.Environment.IsDevelopment())
@@ -51,19 +47,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
-
-app.MapGet($"{sasDownloadUrlPath}/{{blobName}}", async (string blobName, SasService sasService, CancellationToken ct) =>
-{
-    try
-    {
-        string url = await sasService.GenerateDownloadUrlAsync(blobName, ct);
-        return Results.Ok(new { downloadUrl = url });
-    }
-    catch (FileNotFoundException ex)
-    {
-        return Results.NotFound(new { message = ex.Message });
-    }
-});
 
 app.MapGet("/health", () => Results.Ok("API is running"));
 

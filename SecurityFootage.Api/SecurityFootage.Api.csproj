@@ -20,7 +20,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SecurityFootage.Infrastructure\SecurityFootage.Infrastructure.csproj" />
-    <ProjectReference Include="..\SecurityFootage.Sas.Infrastructure\SecurityFootage.Sas.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
