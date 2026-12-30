@@ -37,6 +37,13 @@ namespace SecurityFootage.Infrastructure.Persistence
 
                 entity.Property(x => x.CreatedAtUtc)
                      .IsRequired();
+
+                entity.HasIndex(x => new
+                {
+                      x.EntraObjectId,
+                      x.EntraTenantId
+                })
+                .IsUnique();
                       
             });
 

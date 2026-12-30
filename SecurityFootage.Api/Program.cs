@@ -2,8 +2,15 @@ using System.Text.Json.Serialization;
 using Microsoft.OpenApi;
 using SecurityFootage.Infrastructure.Services;
 using SecurityFootage.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Identity.Web;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -45,6 +52,9 @@ if (app.Environment.IsDevelopment())
         options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
     });
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

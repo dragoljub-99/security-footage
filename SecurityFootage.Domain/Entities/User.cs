@@ -8,6 +8,8 @@ namespace SecurityFootage.Domain.Entities
         public ICollection<UserLocationAccess> LocationsAccess {get; set;} = new List<UserLocationAccess>();
         public ICollection<Event> EventQueues {get; set;} = new List<Event>();
         public ICollection<AuditLog> AuditLogs {get; set;} = new List<AuditLog>();
+        public Guid? EntraObjectId {get; set;}
+        public Guid? EntraTenantId {get; set;}
     }
 
 }
