@@ -151,6 +151,12 @@ namespace SecurityFootage.Infrastructure.Services
             return null;
         } 
 
+        public async Task<User?> GetUserByEntraIdentityAsync(Guid objectId, Guid tenantId, CancellationToken ct)
+        {
+            return await _dbContext.Users.AsNoTracking().FirstOrDefaultAsync(u => u.EntraObjectId == objectId && 
+                                                                                  u.EntraTenantId == tenantId, ct);
+        }
+
 
         public async Task<User?> GetUserByNicknameAsync(string nickName, CancellationToken ct)
         {
