@@ -156,6 +156,12 @@ namespace SecurityFootage.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("EntraObjectId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EntraTenantId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Nickname")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -165,6 +171,10 @@ namespace SecurityFootage.Infrastructure.Migrations
 
                     b.HasIndex("Nickname")
                         .IsUnique();
+
+                    b.HasIndex("EntraObjectId", "EntraTenantId")
+                        .IsUnique()
+                        .HasFilter("[EntraObjectId] IS NOT NULL AND [EntraTenantId] IS NOT NULL");
 
                     b.ToTable("Users", (string)null);
                 });
